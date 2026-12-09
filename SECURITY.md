@@ -18,8 +18,14 @@ The [9 November review](evaluation/chroma-security-review-2026-11-09.json)
 checked the latest PyPI release, all four upstream GitHub advisory records and a
 fresh dependency audit. Version 1.5.9 remained latest and no patched version was
 identified. The exception was reviewed, **not renewed**; its expiry stays unchanged.
-Run `python scripts/review_chroma_security.py --audit-report .runtime/dependency-audit.json`
-after a fresh dependency audit to repeat the online review.
+
+On 9 December 2026 the exception expired and was renewed to 8 January 2027
+after [a fresh review in the Dependency security workflow](https://github.com/zinaelnahel/the-rehearsal/actions/runs/48359885046): 1.5.9 was
+still the latest release, the same four advisories had no patched version or
+withdrawal, and the architecture regression tests passed. The workflow now runs
+`scripts/review_chroma_security.py` after every audit, including the weekly
+schedule, and fails if the version, advisories, patch status or architecture
+checks change. The review JSON is uploaded with the audit artifact.
 
 The audit still reports four unique upstream Chroma advisories (some feeds
 duplicate a finding). No patched version was available in the audit:

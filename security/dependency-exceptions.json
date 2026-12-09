@@ -11,7 +11,7 @@
       ],
       "expires": "2027-01-08",
       "reviewed_on": "2026-12-09",
-      "review_artifact": "evaluation/chroma-security-review-2026-12-09.json",
+      "review_artifact": "https://github.com/zinaelnahel/the-rehearsal/actions/runs/48359885046 (artifact: chroma-security-review.json)",
       "reason": "These unresolved advisories concern Chroma HTTP server collection/configuration endpoints and server RBAC. This application never starts a Chroma HTTP server: it uses only embedded PersistentClient with embedding_function=None and server-owned collection names/configuration. The public deployment uses VECTOR_STORE=memory. This exception does not authorize exposing Chroma as a service or accepting user-supplied embedding functions; review before changing that architecture. See SECURITY.md."
     }
   ]
