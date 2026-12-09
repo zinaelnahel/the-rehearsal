@@ -48,6 +48,7 @@ Live mode sends source text and conversation to OpenAI after consent. Voice send
 
 - [Architecture and project evidence](CAPSTONE.md)
 - [Evaluation methods and results](EVALUATION.md)
+- [Multi-turn golden dataset, scored in CI](docs/CONVERSATION_EVALS.md)
 - [Deployment](DEPLOYMENT.md) · [Security](SECURITY.md)
 - [Voice and media](docs/MULTIMODAL.md) · [Browser storage](docs/REHEARSAL_LIBRARY.md)
 

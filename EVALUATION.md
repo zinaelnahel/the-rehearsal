@@ -22,6 +22,20 @@ produced usable model answers directly. This is a targeted regression check,
 not broad or independent human-reviewed quality evidence. See the
 [report and source hashes](evaluation/interview-blocker-fix-2026-11-12.json).
 
+## Multi-turn golden dataset - 9 December 2026
+
+[A golden dataset of 12 full conversations](docs/CONVERSATION_EVALS.md)
+(48 learner turns, English, German and Spanish) is replayed through the session
+API in demo mode on every CI run. Each turn is scored for goal tracking, answer
+status, grounding, memory across turns, conversation language and the debrief,
+with no model judge. The dataset is version-locked by SHA-256.
+
+The first run passed all 341 gating checks and tracks three defects as strict
+known issues: negations marking a goal as asked (English, Spanish), German
+rent and availability questions answered as unknown, and course start-date
+questions quoting the class days. Labels are author-written, and demo mode does
+not measure live model reply quality.
+
 ## Multi-turn conversation quality
 
 [Dialogue evaluation instructions](docs/DIALOGUE_EVALS.md) cover fixed-history
