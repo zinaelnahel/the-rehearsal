@@ -3,6 +3,7 @@ import argparse
 from datetime import datetime,timezone,date
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -23,7 +24,10 @@ def main():
     package=next(item for item in audit['dependencies'] if item['name']=='chromadb')
     issues={item['id']:item for item in package.get('vulns',[])}
     advisories={alias for issue in issues.values() for alias in issue.get('aliases',[]) if alias.startswith('GHSA-')}
-    with httpx.Client(timeout=30,follow_redirects=True,headers={'User-Agent':'rehearsal-security-review'}) as client:
+    headers={'User-Agent':'rehearsal-security-review'}
+    # CI passes its token so shared runner IPs do not hit unauthenticated rate limits.
+    if os.getenv('GITHUB_TOKEN'):headers['Authorization']='Bearer '+os.environ['GITHUB_TOKEN']
+    with httpx.Client(timeout=30,follow_redirects=True,headers=headers) as client:
         response=client.get('https://pypi.org/pypi/chromadb/json');response.raise_for_status()
         latest=response.json()['info']['version']
         upstream=[]
