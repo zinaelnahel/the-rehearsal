@@ -83,6 +83,13 @@ class ConversationEvalTests(unittest.TestCase):
         self.assertTrue(summary['gate_passed'])
         self.assertEqual(summary['known_issues']['issue']['failing_turns'], ['unit: Hello.'])
 
+    def test_summary_reports_partly_fixed_known_issues_accurately(self):
+        summary = {'cases': 1, 'turns': 2, 'gate_passed': False, 'gating_checks': {'passed': 0, 'total': 0},
+                   'dimensions': {}, 'languages': {}, 'resolved_issues': {},
+                   'known_issues': {'issue': {'summary': 'unit', 'failing_turns': ['a'], 'now_passing_turns': ['b']}}}
+        text = harness.markdown({'dataset': {'name': 'unit', 'version': '1.0.0'}, 'summary': summary})
+        self.assertIn('1 turn(s) now passing: promote those labels, 1 still failing', text)
+
     def test_dataset_changes_require_a_version_bump(self):
         dataset, digest = harness.load_dataset()
         self.assertIsNone(harness.check_lock(dataset, digest), 'Committed dataset and lock must match.')

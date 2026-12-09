@@ -24,16 +24,17 @@ not broad or independent human-reviewed quality evidence. See the
 
 ## Multi-turn golden dataset - 9 December 2026
 
-[A golden dataset of 12 full conversations](docs/CONVERSATION_EVALS.md)
-(48 learner turns, English, German and Spanish) is replayed through the session
+[A golden dataset of 15 full conversations](docs/CONVERSATION_EVALS.md)
+(55 learner turns, English, German and Spanish) is replayed through the session
 API in demo mode on every CI run. Each turn is scored for goal tracking, answer
 status, grounding, memory across turns, conversation language and the debrief,
 with no model judge. The dataset is version-locked by SHA-256.
 
-The first run passed all 341 gating checks and tracks three defects as strict
-known issues: negations marking a goal as asked (English, Spanish), German
-rent and availability questions answered as unknown, and course start-date
-questions quoting the class days. Labels are author-written, and demo mode does
+The first version found three defects, tracked as strict known issues. All
+were fixed the same day, along with a second German cause and a Spanish intent
+gap found by the new regression cases: four defects in total, each guarded by
+regression conversations and unit tests. Version 1.1.0 passes all 417 gating
+checks with no open known issues. Labels are author-written, and demo mode does
 not measure live model reply quality.
 
 ## Multi-turn conversation quality

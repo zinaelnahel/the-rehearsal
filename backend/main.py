@@ -668,7 +668,7 @@ async def process_turn(sid: str, body: Turn):
     idx=goal_index(s,goal['text'])
     if idx is not None and idx in indexes:
      achieved.append(goal['id'])
-   reply,outcomes,docs=demo_answer(s['setup']['scenario'],s['setup']['language'],indexes,docs)
+   reply,outcomes,docs=demo_answer(s['setup']['scenario'],s['setup']['language'],indexes,docs,query=body.text)
    if s.get('breakup'):
     reply,outcomes,docs=pack(s)['reply'],{idx:{'status':'not_applicable','quote':'','ids':[]} for idx in indexes},[]
    elif s.get('family_boundary'):

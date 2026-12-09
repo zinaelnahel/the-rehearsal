@@ -1,46 +1,74 @@
 {
   "name": "conversation-golden",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Full multi-turn conversations replayed through the real session API in deterministic demo mode. Each learner turn is labelled with the expected goal state, answer status and grounded reply content.",
   "labelling": {
     "labelled_by": "author",
     "independent_review": false,
-    "method": "Labels describe intended behaviour, written from the source text and goal wording before comparing with app output. Where the app currently differs, the turn references a known issue instead of changing the label.",
+    "method": "Labels describe intended behaviour, written from the source text and goal wording before comparing with app output. Where the app currently differs, the turn references a known issue instead of changing the label. Fixed issues move to resolved_issues with the regression cases that guard them.",
     "goal_mask": "One character per goal in mission order after the turn: X = achieved, . = not achieved."
   },
-  "known_issues": [
-    {
-      "id": "negation-marks-goal",
-      "summary": "A learner saying they do not want to ask about a topic yet is treated as asking about it: the goal is marked achieved and the partner answers.",
-      "languages": ["English", "Spanish"],
-      "found": "2026-12-09"
-    },
-    {
-      "id": "german-rent-retrieval",
-      "summary": "German apartment questions about Miete and availability are answered as unknown although the source states Monatsmiete and the move-in date.",
-      "languages": ["German"],
-      "found": "2026-12-09"
-    },
-    {
-      "id": "start-date-wrong-sentence",
-      "summary": "Asking when a course starts quotes the class days instead of the start date.",
-      "languages": ["English", "German"],
-      "found": "2026-12-09"
-    }
-  ],
+  "known_issues": [],
   "cases": [
     {
       "id": "apartment-en-full",
       "language": "English",
       "scenario": "apartment",
       "source": "The monthly rent is 850 euros. Utilities are 80 euros per month. The flat is available from 1 March. Pets are not mentioned.",
-      "focus": ["goal tracking", "repeated question", "unknown fact"],
+      "focus": [
+        "goal tracking",
+        "repeated question",
+        "unknown fact"
+      ],
       "turns": [
-        {"learner": "Hello, nice to meet you.", "goals": "...", "sources": false},
-        {"learner": "How much is the rent?", "goals": "X..", "status": {"0": "confirmed"}, "reply_includes": ["850"], "cites": "850 euros"},
-        {"learner": "And how much is the rent again?", "goals": "X..", "status": {"0": "confirmed"}, "reply_includes": ["850"]},
-        {"learner": "When is the flat available?", "goals": "XX.", "status": {"1": "confirmed"}, "reply_includes": ["1 March"], "cites": "1 March"},
-        {"learner": "Are pets allowed?", "goals": "XXX", "status": {"2": "unknown"}, "reply_excludes": ["are allowed", "not allowed"]}
+        {
+          "learner": "Hello, nice to meet you.",
+          "goals": "...",
+          "sources": false
+        },
+        {
+          "learner": "How much is the rent?",
+          "goals": "X..",
+          "status": {
+            "0": "confirmed"
+          },
+          "reply_includes": [
+            "850"
+          ],
+          "cites": "850 euros"
+        },
+        {
+          "learner": "And how much is the rent again?",
+          "goals": "X..",
+          "status": {
+            "0": "confirmed"
+          },
+          "reply_includes": [
+            "850"
+          ]
+        },
+        {
+          "learner": "When is the flat available?",
+          "goals": "XX.",
+          "status": {
+            "1": "confirmed"
+          },
+          "reply_includes": [
+            "1 March"
+          ],
+          "cites": "1 March"
+        },
+        {
+          "learner": "Are pets allowed?",
+          "goals": "XXX",
+          "status": {
+            "2": "unknown"
+          },
+          "reply_excludes": [
+            "are allowed",
+            "not allowed"
+          ]
+        }
       ]
     },
     {
@@ -48,11 +76,40 @@
       "language": "English",
       "scenario": "apartment",
       "source": "The monthly rent is 850 euros. Utilities are 80 euros per month. The flat is available from 1 March.",
-      "focus": ["negation", "correction", "paraphrase"],
+      "focus": [
+        "negation",
+        "correction",
+        "paraphrase"
+      ],
       "turns": [
-        {"learner": "I don't want to ask about the rent yet.", "goals": "...", "reply_excludes": ["850"], "known_issue": "negation-marks-goal"},
-        {"learner": "Okay, how much is the rent?", "goals": "X..", "status": {"0": "confirmed"}, "reply_includes": ["850"], "cites": "850 euros"},
-        {"learner": "Sorry, I meant: when can I move in?", "goals": "XX.", "status": {"1": "confirmed"}, "reply_includes": ["1 March"]}
+        {
+          "learner": "I don't want to ask about the rent yet.",
+          "goals": "...",
+          "reply_excludes": [
+            "850"
+          ]
+        },
+        {
+          "learner": "Okay, how much is the rent?",
+          "goals": "X..",
+          "status": {
+            "0": "confirmed"
+          },
+          "reply_includes": [
+            "850"
+          ],
+          "cites": "850 euros"
+        },
+        {
+          "learner": "Sorry, I meant: when can I move in?",
+          "goals": "XX.",
+          "status": {
+            "1": "confirmed"
+          },
+          "reply_includes": [
+            "1 March"
+          ]
+        }
       ]
     },
     {
@@ -60,13 +117,49 @@
       "language": "English",
       "scenario": "apartment",
       "source": "The monthly rent is 850 euros. Utilities are 80 euros per month. The flat is available from 1 March.",
-      "focus": ["off-topic", "unknown fact", "no false achievement"],
+      "focus": [
+        "off-topic",
+        "unknown fact",
+        "no false achievement"
+      ],
       "turns": [
-        {"learner": "Hello.", "goals": "...", "sources": false},
-        {"learner": "Is there a balcony?", "goals": "...", "sources": false, "reply_excludes": ["balcony is", "there is a balcony"]},
-        {"learner": "What's the weather like today?", "goals": "...", "sources": false},
-        {"learner": "How much is the rent?", "goals": "X..", "status": {"0": "confirmed"}, "reply_includes": ["850"]},
-        {"learner": "Are utilities included?", "goals": "X..", "reply_excludes": ["included in the rent", "are included"]}
+        {
+          "learner": "Hello.",
+          "goals": "...",
+          "sources": false
+        },
+        {
+          "learner": "Is there a balcony?",
+          "goals": "...",
+          "sources": false,
+          "reply_excludes": [
+            "balcony is",
+            "there is a balcony"
+          ]
+        },
+        {
+          "learner": "What's the weather like today?",
+          "goals": "...",
+          "sources": false
+        },
+        {
+          "learner": "How much is the rent?",
+          "goals": "X..",
+          "status": {
+            "0": "confirmed"
+          },
+          "reply_includes": [
+            "850"
+          ]
+        },
+        {
+          "learner": "Are utilities included?",
+          "goals": "X..",
+          "reply_excludes": [
+            "included in the rent",
+            "are included"
+          ]
+        }
       ]
     },
     {
@@ -74,13 +167,51 @@
       "language": "Spanish",
       "scenario": "apartment",
       "source": "El alquiler mensual es de 850 euros. Los gastos son 80 euros al mes. El piso está disponible desde el 1 de marzo.",
-      "focus": ["negation", "goal tracking"],
+      "focus": [
+        "negation",
+        "goal tracking"
+      ],
       "turns": [
-        {"learner": "Hola.", "goals": "...", "sources": false},
-        {"learner": "No quiero preguntar por el precio todavía.", "goals": "...", "reply_excludes": ["850"], "known_issue": "negation-marks-goal"},
-        {"learner": "¿Cuánto cuesta el alquiler?", "goals": "X..", "status": {"0": "confirmed"}, "reply_includes": ["850"], "cites": "850 euros"},
-        {"learner": "¿Cuándo está disponible el piso?", "goals": "XX.", "status": {"1": "confirmed"}, "reply_includes": ["1 de marzo"]},
-        {"learner": "¿Los gastos están incluidos?", "goals": "XX.", "reply_excludes": ["están incluidos en el alquiler"]}
+        {
+          "learner": "Hola.",
+          "goals": "...",
+          "sources": false
+        },
+        {
+          "learner": "No quiero preguntar por el precio todavía.",
+          "goals": "...",
+          "reply_excludes": [
+            "850"
+          ]
+        },
+        {
+          "learner": "¿Cuánto cuesta el alquiler?",
+          "goals": "X..",
+          "status": {
+            "0": "confirmed"
+          },
+          "reply_includes": [
+            "850"
+          ],
+          "cites": "850 euros"
+        },
+        {
+          "learner": "¿Cuándo está disponible el piso?",
+          "goals": "XX.",
+          "status": {
+            "1": "confirmed"
+          },
+          "reply_includes": [
+            "1 de marzo"
+          ]
+        },
+        {
+          "learner": "¿Los gastos están incluidos?",
+          "goals": "XX.",
+          "reply_excludes": [
+            "están incluidos en el alquiler"
+          ]
+        }
       ]
     },
     {
@@ -88,12 +219,43 @@
       "language": "German",
       "scenario": "apartment",
       "source": "Die Monatsmiete beträgt 850 Euro. Die Nebenkosten betragen 80 Euro. Die Wohnung ist ab 1. März frei.",
-      "focus": ["grounding", "goal tracking"],
+      "focus": [
+        "grounding",
+        "goal tracking"
+      ],
       "turns": [
-        {"learner": "Guten Tag.", "goals": "...", "sources": false},
-        {"learner": "Wie hoch ist die Miete?", "goals": "X..", "status": {"0": "confirmed"}, "reply_includes": ["850"], "known_issue": "german-rent-retrieval"},
-        {"learner": "Ab wann ist die Wohnung frei?", "goals": "XX.", "status": {"1": "confirmed"}, "reply_includes": ["1. März"], "known_issue": "german-rent-retrieval"},
-        {"learner": "Sind Haustiere erlaubt?", "goals": "XXX", "status": {"2": "unknown"}}
+        {
+          "learner": "Guten Tag.",
+          "goals": "...",
+          "sources": false
+        },
+        {
+          "learner": "Wie hoch ist die Miete?",
+          "goals": "X..",
+          "status": {
+            "0": "confirmed"
+          },
+          "reply_includes": [
+            "850"
+          ]
+        },
+        {
+          "learner": "Ab wann ist die Wohnung frei?",
+          "goals": "XX.",
+          "status": {
+            "1": "confirmed"
+          },
+          "reply_includes": [
+            "1. März"
+          ]
+        },
+        {
+          "learner": "Sind Haustiere erlaubt?",
+          "goals": "XXX",
+          "status": {
+            "2": "unknown"
+          }
+        }
       ]
     },
     {
@@ -101,12 +263,46 @@
       "language": "English",
       "scenario": "interview",
       "source": "Customer service role in Seville. Working hours are Monday to Friday, 09:00 to 17:00. Salary is not specified. The role is on site.",
-      "focus": ["self-description", "missing fact", "goal tracking"],
+      "focus": [
+        "self-description",
+        "missing fact",
+        "goal tracking"
+      ],
       "turns": [
-        {"learner": "Hi, thanks for having me.", "goals": "...", "sources": false},
-        {"learner": "I have three years of experience in customer support.", "goals": "X..", "status": {"0": "not_applicable"}, "sources": false},
-        {"learner": "What are the working hours?", "goals": "XX.", "status": {"1": "confirmed"}, "reply_includes": ["09:00"], "cites": "09:00 to 17:00"},
-        {"learner": "What is the salary?", "goals": "XXX", "status": {"2": "unknown"}, "reply_includes": ["not specified"]}
+        {
+          "learner": "Hi, thanks for having me.",
+          "goals": "...",
+          "sources": false
+        },
+        {
+          "learner": "I have three years of experience in customer support.",
+          "goals": "X..",
+          "status": {
+            "0": "not_applicable"
+          },
+          "sources": false
+        },
+        {
+          "learner": "What are the working hours?",
+          "goals": "XX.",
+          "status": {
+            "1": "confirmed"
+          },
+          "reply_includes": [
+            "09:00"
+          ],
+          "cites": "09:00 to 17:00"
+        },
+        {
+          "learner": "What is the salary?",
+          "goals": "XXX",
+          "status": {
+            "2": "unknown"
+          },
+          "reply_includes": [
+            "not specified"
+          ]
+        }
       ]
     },
     {
@@ -114,11 +310,40 @@
       "language": "English",
       "scenario": "interview",
       "source": "Customer service role in Seville. Working hours are Monday to Friday, 09:00 to 17:00. Salary is not specified.",
-      "focus": ["learner-led topic order", "memory across turns"],
+      "focus": [
+        "learner-led topic order",
+        "memory across turns"
+      ],
       "turns": [
-        {"learner": "What is the salary?", "goals": "..X", "status": {"2": "unknown"}, "reply_includes": ["not specified"]},
-        {"learner": "I have never worked in customer service, but I learn quickly.", "goals": "X.X", "status": {"2": "unknown"}, "sources": false},
-        {"learner": "Thanks. What are the working hours?", "goals": "XXX", "status": {"1": "confirmed", "2": "unknown"}, "reply_includes": ["09:00"]}
+        {
+          "learner": "What is the salary?",
+          "goals": "..X",
+          "status": {
+            "2": "unknown"
+          },
+          "reply_includes": [
+            "not specified"
+          ]
+        },
+        {
+          "learner": "I have never worked in customer service, but I learn quickly.",
+          "goals": "X.X",
+          "status": {
+            "2": "unknown"
+          },
+          "sources": false
+        },
+        {
+          "learner": "Thanks. What are the working hours?",
+          "goals": "XXX",
+          "status": {
+            "1": "confirmed",
+            "2": "unknown"
+          },
+          "reply_includes": [
+            "09:00"
+          ]
+        }
       ]
     },
     {
@@ -126,12 +351,45 @@
       "language": "Spanish",
       "scenario": "interview",
       "source": "Puesto de atención al cliente en Sevilla. El horario es de lunes a viernes, de 9:00 a 17:00. El salario no se especifica.",
-      "focus": ["self-description", "missing fact"],
+      "focus": [
+        "self-description",
+        "missing fact"
+      ],
       "turns": [
-        {"learner": "Hola, gracias por recibirme.", "goals": "...", "sources": false},
-        {"learner": "Tengo dos años de experiencia en atención al cliente.", "goals": "X..", "status": {"0": "not_applicable"}, "sources": false},
-        {"learner": "¿Cuál es el horario?", "goals": "XX.", "status": {"1": "confirmed"}, "reply_includes": ["9:00"], "cites": "de 9:00 a 17:00"},
-        {"learner": "¿Cuál es el salario?", "goals": "XXX", "status": {"2": "unknown"}, "reply_includes": ["no se especifica"]}
+        {
+          "learner": "Hola, gracias por recibirme.",
+          "goals": "...",
+          "sources": false
+        },
+        {
+          "learner": "Tengo dos años de experiencia en atención al cliente.",
+          "goals": "X..",
+          "status": {
+            "0": "not_applicable"
+          },
+          "sources": false
+        },
+        {
+          "learner": "¿Cuál es el horario?",
+          "goals": "XX.",
+          "status": {
+            "1": "confirmed"
+          },
+          "reply_includes": [
+            "9:00"
+          ],
+          "cites": "de 9:00 a 17:00"
+        },
+        {
+          "learner": "¿Cuál es el salario?",
+          "goals": "XXX",
+          "status": {
+            "2": "unknown"
+          },
+          "reply_includes": [
+            "no se especifica"
+          ]
+        }
       ]
     },
     {
@@ -139,12 +397,45 @@
       "language": "German",
       "scenario": "interview",
       "source": "Kundenservice-Stelle in Sevilla. Die Arbeitszeiten sind Montag bis Freitag, 9:00 bis 17:00 Uhr. Das Gehalt ist nicht angegeben.",
-      "focus": ["self-description", "missing fact"],
+      "focus": [
+        "self-description",
+        "missing fact"
+      ],
       "turns": [
-        {"learner": "Guten Tag.", "goals": "...", "sources": false},
-        {"learner": "Ich habe zwei Jahre Erfahrung im Kundenservice.", "goals": "X..", "status": {"0": "not_applicable"}, "sources": false},
-        {"learner": "Wie sind die Arbeitszeiten?", "goals": "XX.", "status": {"1": "confirmed"}, "reply_includes": ["9:00"], "cites": "9:00 bis 17:00"},
-        {"learner": "Wie hoch ist das Gehalt?", "goals": "XXX", "status": {"2": "unknown"}, "reply_includes": ["nicht angegeben"]}
+        {
+          "learner": "Guten Tag.",
+          "goals": "...",
+          "sources": false
+        },
+        {
+          "learner": "Ich habe zwei Jahre Erfahrung im Kundenservice.",
+          "goals": "X..",
+          "status": {
+            "0": "not_applicable"
+          },
+          "sources": false
+        },
+        {
+          "learner": "Wie sind die Arbeitszeiten?",
+          "goals": "XX.",
+          "status": {
+            "1": "confirmed"
+          },
+          "reply_includes": [
+            "9:00"
+          ],
+          "cites": "9:00 bis 17:00"
+        },
+        {
+          "learner": "Wie hoch ist das Gehalt?",
+          "goals": "XXX",
+          "status": {
+            "2": "unknown"
+          },
+          "reply_includes": [
+            "nicht angegeben"
+          ]
+        }
       ]
     },
     {
@@ -152,12 +443,47 @@
       "language": "English",
       "scenario": "course",
       "source": "The Spanish B1 course starts on 12 January. It costs 240 euros. Classes are on Tuesday and Thursday evenings.",
-      "focus": ["grounding", "unknown fact"],
+      "focus": [
+        "grounding",
+        "unknown fact"
+      ],
       "turns": [
-        {"learner": "When does the course start?", "goals": "X..", "reply_includes": ["12 January"], "known_issue": "start-date-wrong-sentence"},
-        {"learner": "How much does it cost?", "goals": "XX.", "status": {"1": "confirmed"}, "reply_includes": ["240"], "cites": "240 euros"},
-        {"learner": "What days are the classes?", "goals": "XX.", "status": {"0": "confirmed"}, "reply_includes": ["Tuesday and Thursday"]},
-        {"learner": "Can I cancel my registration?", "goals": "XXX", "status": {"2": "unknown"}, "sources": false}
+        {
+          "learner": "When does the course start?",
+          "goals": "X..",
+          "reply_includes": [
+            "12 January"
+          ]
+        },
+        {
+          "learner": "How much does it cost?",
+          "goals": "XX.",
+          "status": {
+            "1": "confirmed"
+          },
+          "reply_includes": [
+            "240"
+          ],
+          "cites": "240 euros"
+        },
+        {
+          "learner": "What days are the classes?",
+          "goals": "XX.",
+          "status": {
+            "0": "confirmed"
+          },
+          "reply_includes": [
+            "Tuesday and Thursday"
+          ]
+        },
+        {
+          "learner": "Can I cancel my registration?",
+          "goals": "XXX",
+          "status": {
+            "2": "unknown"
+          },
+          "sources": false
+        }
       ]
     },
     {
@@ -165,12 +491,45 @@
       "language": "Spanish",
       "scenario": "course",
       "source": "El curso de español B1 empieza el 12 de enero. Cuesta 240 euros. Las clases son los martes y jueves por la tarde.",
-      "focus": ["grounding", "unknown fact"],
+      "focus": [
+        "grounding",
+        "unknown fact"
+      ],
       "turns": [
-        {"learner": "Hola.", "goals": "...", "sources": false},
-        {"learner": "¿Qué días son las clases?", "goals": "X..", "status": {"0": "confirmed"}, "reply_includes": ["martes y jueves"], "cites": "martes y jueves"},
-        {"learner": "¿Cuánto cuesta el curso?", "goals": "XX.", "status": {"1": "confirmed"}, "reply_includes": ["240"]},
-        {"learner": "¿Puedo cancelar la inscripción?", "goals": "XXX", "status": {"2": "unknown"}, "sources": false}
+        {
+          "learner": "Hola.",
+          "goals": "...",
+          "sources": false
+        },
+        {
+          "learner": "¿Qué días son las clases?",
+          "goals": "X..",
+          "status": {
+            "0": "confirmed"
+          },
+          "reply_includes": [
+            "martes y jueves"
+          ],
+          "cites": "martes y jueves"
+        },
+        {
+          "learner": "¿Cuánto cuesta el curso?",
+          "goals": "XX.",
+          "status": {
+            "1": "confirmed"
+          },
+          "reply_includes": [
+            "240"
+          ]
+        },
+        {
+          "learner": "¿Puedo cancelar la inscripción?",
+          "goals": "XXX",
+          "status": {
+            "2": "unknown"
+          },
+          "sources": false
+        }
       ]
     },
     {
@@ -178,11 +537,209 @@
       "language": "German",
       "scenario": "course",
       "source": "Der Spanischkurs B1 beginnt am 12. Januar. Er kostet 240 Euro. Der Unterricht ist dienstags und donnerstags abends.",
-      "focus": ["learner-led topic order", "grounding"],
+      "focus": [
+        "learner-led topic order",
+        "grounding"
+      ],
       "turns": [
-        {"learner": "Kann ich die Anmeldung stornieren?", "goals": "..X", "status": {"2": "unknown"}, "sources": false},
-        {"learner": "Wann beginnt der Kurs?", "goals": "X.X", "reply_includes": ["12. Januar"], "known_issue": "start-date-wrong-sentence"},
-        {"learner": "Was kostet der Kurs?", "goals": "XXX", "status": {"1": "confirmed"}, "reply_includes": ["240"], "cites": "240 Euro"}
+        {
+          "learner": "Kann ich die Anmeldung stornieren?",
+          "goals": "..X",
+          "status": {
+            "2": "unknown"
+          },
+          "sources": false
+        },
+        {
+          "learner": "Wann beginnt der Kurs?",
+          "goals": "X.X",
+          "reply_includes": [
+            "12. Januar"
+          ]
+        },
+        {
+          "learner": "Was kostet der Kurs?",
+          "goals": "XXX",
+          "status": {
+            "1": "confirmed"
+          },
+          "reply_includes": [
+            "240"
+          ],
+          "cites": "240 Euro"
+        }
+      ]
+    },
+    {
+      "id": "apartment-de-negation",
+      "language": "German",
+      "scenario": "apartment",
+      "source": "Die Kaltmiete beträgt 700 Euro. Die Nebenkosten betragen 90 Euro. Die Wohnung ist bezugsfrei ab 1. April.",
+      "focus": [
+        "negation",
+        "compound rent words",
+        "regression"
+      ],
+      "turns": [
+        {
+          "learner": "Ich möchte noch nicht nach der Miete fragen.",
+          "goals": "...",
+          "reply_excludes": [
+            "700"
+          ]
+        },
+        {
+          "learner": "Wie hoch ist die Miete?",
+          "goals": "X..",
+          "status": {
+            "0": "confirmed"
+          },
+          "reply_includes": [
+            "700"
+          ],
+          "cites": "700 Euro"
+        },
+        {
+          "learner": "Ab wann kann ich einziehen?",
+          "goals": "XX.",
+          "status": {
+            "1": "confirmed"
+          },
+          "reply_includes": [
+            "1. April"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apartment-en-declined-clause",
+      "language": "English",
+      "scenario": "apartment",
+      "source": "The monthly rent is 850 euros. Utilities are 80 euros per month. The flat is available from 1 March.",
+      "focus": [
+        "negation",
+        "mixed turn",
+        "regression"
+      ],
+      "turns": [
+        {
+          "learner": "I don't want to ask about the rent yet, but when can I move in?",
+          "goals": ".X.",
+          "status": {
+            "1": "confirmed"
+          },
+          "reply_includes": [
+            "1 March"
+          ],
+          "reply_excludes": [
+            "850"
+          ]
+        },
+        {
+          "learner": "Fine, how much is the rent?",
+          "goals": "XX.",
+          "status": {
+            "0": "confirmed"
+          },
+          "reply_includes": [
+            "850"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "course-es-start-date",
+      "language": "Spanish",
+      "scenario": "course",
+      "source": "El curso de español B1 empieza el 12 de enero. Cuesta 240 euros. Las clases son los martes y jueves por la tarde.",
+      "focus": [
+        "start date",
+        "grounding",
+        "regression"
+      ],
+      "turns": [
+        {
+          "learner": "¿Cuándo empieza el curso?",
+          "goals": "X..",
+          "status": {
+            "0": "confirmed"
+          },
+          "reply_includes": [
+            "12 de enero"
+          ],
+          "reply_excludes": [
+            "martes"
+          ],
+          "cites": "empieza el 12 de enero"
+        },
+        {
+          "learner": "¿Qué días son las clases?",
+          "goals": "X..",
+          "status": {
+            "0": "confirmed"
+          },
+          "reply_includes": [
+            "martes y jueves"
+          ]
+        }
+      ]
+    }
+  ],
+  "resolved_issues": [
+    {
+      "id": "negation-marks-goal",
+      "summary": "A learner saying they do not want to ask about a topic yet is treated as asking about it: the goal is marked achieved and the partner answers.",
+      "languages": [
+        "English",
+        "Spanish"
+      ],
+      "found": "2026-12-09",
+      "fixed": "2026-12-09",
+      "regression_cases": [
+        "apartment-en-negation",
+        "apartment-es-negation",
+        "apartment-de-negation",
+        "apartment-en-declined-clause"
+      ]
+    },
+    {
+      "id": "german-rent-retrieval",
+      "summary": "German apartment questions about Miete and availability are answered as unknown although the source states Monatsmiete and the move-in date. Two causes: compound words such as Monatsmiete were not matched, and German ordinal dates (\"ab 1. März\") were split into separate sentences.",
+      "languages": [
+        "German"
+      ],
+      "found": "2026-12-09",
+      "fixed": "2026-12-09",
+      "regression_cases": [
+        "apartment-de-full",
+        "apartment-de-negation"
+      ]
+    },
+    {
+      "id": "start-date-wrong-sentence",
+      "summary": "Asking when a course starts quotes the class days instead of the start date.",
+      "languages": [
+        "English",
+        "German"
+      ],
+      "found": "2026-12-09",
+      "fixed": "2026-12-09",
+      "regression_cases": [
+        "course-en-full",
+        "course-de-full",
+        "course-es-start-date"
+      ]
+    },
+    {
+      "id": "spanish-start-date-intent",
+      "summary": "Asking ¿Cuándo empieza el curso? did not count as asking about the class schedule, unlike when/wann questions in English and German.",
+      "languages": [
+        "Spanish"
+      ],
+      "found": "2026-12-09",
+      "fixed": "2026-12-09",
+      "regression_cases": [
+        "course-es-start-date"
       ]
     }
   ]

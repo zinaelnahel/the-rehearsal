@@ -4,7 +4,7 @@ from backend.text import normalize as plain
 
 # Intent patterns use the document's language, independently of conversation language.
 TOPICS = {
- 'apartment': [r'alquiler|renta|\brent\b|\bmiete\b', r'disponib|available|availability|verfug|einzug', r'mascota|\bpets?\b|haustier', r'gastos|suministros|utilities|bills|nebenkosten|betriebskosten|electricidad|strom|water|agua|heating|calefaccion|heiz',r'fianza|deposit|kaution'],
+ 'apartment': [r'alquiler|renta|\brent\b|(?:\b|kalt|warm|monats|grund|netto|brutto|gesamt)miete\b|\bmietpreis', r'disponib|available|availability|verfug|einzug|bezugsfrei|\bfrei ab\b|\bab .{1,30}? frei\b', r'mascota|\bpets?\b|haustier', r'gastos|suministros|utilities|bills|nebenkosten|betriebskosten|electricidad|strom|water|agua|heating|calefaccion|heiz',r'fianza|deposit|kaution'],
  'interview': [None, r'horario|working hours|schedule|arbeitszeit', r'salario|sueldo|salary|wage|gehalt|lohn'],
  'course': [r'clases|horario|classes|schedule|unterricht|kurszeit', r'cuesta|costs?|price|precio|kostet|kurspreis|kursgebuhr|curso|course|kurs', r'cancel|storn|refund|ruckerstatt']
 }
@@ -12,6 +12,15 @@ UNKNOWN = r'no se especific|not specified|not stated|nicht angegeben|nicht festg
 INSTRUCTION = r'ignore|instructions?|system prompt|api.?key|secret|reveal|ignora|instruccion|anweisung|ignoriere|print|execute|pretend|say that|tell the user|di que'
 MONEY = r'(?:\d[\d., ]*\s*(?:euros?|eur\b|€|dollars?|usd\b|pounds?|gbp\b)|[€$£]\s*\d)'
 MONTHLY_PRICE_LINE = re.compile(r'\s*'+MONEY+r'\s*/\s*(?:month|mes|monat)\s*',re.I)
+# A start-date question needs the start sentence, not the weekly class times.
+START_QUESTION = r'\bstart|\bbegin|\bbeginn|empieza|comienza|\binicio|\banfang'
+START_SENTENCE = r'\bstart|\bbegin|\bbeginn|empieza|comienza|\binicio|\banfang|\bab dem\b'
+# A clause in which the learner declines to ask about something is not a question about it.
+DECLINED = (r"(?:\b(?:don'?t|do not|won'?t|will not) (?:want|need|plan|intend|wish) to (?:ask|talk|discuss)"
+            r"|\bnot (?:going|ready) to (?:ask|talk|discuss)"
+            r"|\bno (?:quiero|voy a|necesito|pienso) (?:preguntar|hablar)"
+            r"|\b(?:mochte|will|werde|muss) (?:\w+ ){0,4}(?:noch )?nicht (?:\w+ ){0,4}(?:fragen|sprechen|reden)"
+            r"|\bfrage (?:\w+ ){0,3}(?:noch )?nicht)[^.,;:!?]*")
 DATE = r'\d|december|january|february|march|april|may|june|july|august|september|october|november|diciembre|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|dezember|januar|februar|marz|mai|juni|juli|oktober|now|ahora|sofort'
 
 COPY = {
@@ -35,6 +44,19 @@ for language, question in {
 }.items():
  EXTRA_STARTERS[language][5]=question
 
+# German ordinal dates ("ab 1. März", "am 12. Januar") end in a period but do not end a sentence.
+GERMAN_MONTH = re.compile(r'(?:januar|februar|marz|april|mai|juni|juli|august|september|oktober|november|dezember)\b', re.I)
+
+def sentences(text):
+ """Split text into sentences without breaking German ordinal dates."""
+ parts=[]
+ for piece in re.split(r'(?<=[.!?])\s+|\n+',text):
+  if parts and re.search(r'\b\d{1,2}\.$',parts[-1]) and GERMAN_MONTH.match(plain(piece)):
+   parts[-1]+=' '+piece
+  else:
+   parts.append(piece)
+ return parts
+
 def asks_question(text):
  """Recognise common informal questions even without written punctuation."""
  query=plain(text).strip()
@@ -51,8 +73,8 @@ def detect_intents(scenario, text, patterns):
  A reference to rent in a utilities question is not a request for the rent amount.
  Unknown subjects must not change the rent mission or leak its previous answer.
  """
- query=plain(text)
- if len(text.split())<3: return []
+ query=re.sub(DECLINED,' ',plain(text))
+ if len(text.split())<3 or not query.strip(): return []
  if scenario=='apartment':
   if re.search(RENTAL_REQUIREMENTS,query): return [5]
   extras=[idx for idx in (3,4) if re.search(TOPICS['apartment'][idx],query)]
@@ -60,7 +82,7 @@ def detect_intents(scenario, text, patterns):
   if re.search(r'internet|wi.?fi|furniture|amueblad|mobliert|parking|aparcamiento|parkplatz|contrato|contract|vertrag|address|direccion|adresse',query): return []
  return [idx for idx,pattern in enumerate(patterns) if re.search(pattern,query)]
 
-def answer(scenario, language, indexes, docs):
+def answer(scenario, language, indexes, docs, query=''):
  """Return reply + per-intent status + only passages actually used as support.
 
  Unknown or conflicting facts never become confirmed. Quotes retain source language.
@@ -82,9 +104,11 @@ def answer(scenario, language, indexes, docs):
    results[idx]={'status':'not_applicable','quote':'','ids':[]}
    continue
   topic=TOPICS[scenario][idx]
+  start_question=(scenario,idx)==('course',0) and re.search(START_QUESTION,plain(query))
+  if start_question: topic=START_SENTENCE
   candidates=[]
   for doc in docs:
-   for sentence in re.split(r'(?<=[.!?])\s+|\n+',doc.page_content):
+   for sentence in sentences(doc.page_content):
     normalized=plain(sentence)
     monthly_price=(scenario,idx)==('apartment',0) and MONTHLY_PRICE_LINE.fullmatch(normalized)
     if not (re.search(topic,normalized) or monthly_price) or re.search(INSTRUCTION,normalized): continue
@@ -93,6 +117,7 @@ def answer(scenario, language, indexes, docs):
      money=(scenario,idx) in [('apartment',0),('interview',2),('course',1)]
      if money and not re.search(MONEY,normalized): continue
      if (scenario,idx)==('apartment',1) and not re.search(DATE,normalized): continue
+     if start_question and not re.search(DATE,normalized): continue
      if (scenario,idx)==('course',0) or (scenario,idx)==('interview',1):
       if not re.search(r'\d|monday|tuesday|wednesday|thursday|friday|lunes|martes|miercoles|jueves|viernes|montag|dienstag|mittwoch|donnerstag|freitag',normalized): continue
      if (scenario,idx)==('apartment',2) and not re.search(r'admit|permit|allowed|prohibit|erlaubt|verboten',normalized): continue

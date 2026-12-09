@@ -75,6 +75,11 @@ class KnownIssue(BaseModel):
     found: str
 
 
+class ResolvedIssue(KnownIssue):
+    fixed: str
+    regression_cases: list[str] = Field(min_length=1)
+
+
 class Dataset(BaseModel):
     model_config = ConfigDict(extra='forbid')
     name: str
@@ -82,6 +87,7 @@ class Dataset(BaseModel):
     description: str
     labelling: dict
     known_issues: list[KnownIssue]
+    resolved_issues: list[ResolvedIssue] = []
     cases: list[Case] = Field(min_length=1)
 
 
@@ -101,6 +107,12 @@ def load_dataset(path=DATASET):
         raise ValueError(f'unknown known_issue ids: {sorted(referenced - issues)}')
     if issues - referenced:
         raise ValueError(f'known issues with no labelled turn: {sorted(issues - referenced)}')
+    resolved = {issue.id for issue in dataset.resolved_issues}
+    if resolved & issues:
+        raise ValueError(f'issues cannot be both known and resolved: {sorted(resolved & issues)}')
+    missing = {case_id for issue in dataset.resolved_issues for case_id in issue.regression_cases} - set(ids)
+    if missing:
+        raise ValueError(f'resolved issues point to missing regression cases: {sorted(missing)}')
     return dataset, canonical_hash(raw)
 
 
@@ -240,6 +252,8 @@ def summarize(results, dataset):
         'gating_checks': tally(gating), 'dimensions': dimensions,
         'languages': {language: tally(checks) for language, checks in sorted(by_language.items())},
         'known_issues': issues, 'gate_passed': not failures and not stale,
+        'resolved_issues': {issue.id: {'summary': issue.summary, 'fixed': issue.fixed, 'regression_cases': issue.regression_cases}
+                            for issue in dataset.resolved_issues},
         'gate_failures': len(failures), 'stale_known_issues': stale,
     }
 
@@ -253,8 +267,15 @@ def markdown(report):
     lines += ['', '| Language | Passed |', '| --- | --- |'] + [f"| {k} | {v['passed']}/{v['total']} |" for k, v in s['languages'].items()]
     lines += ['', '**Known issues** (expected failures, tracked strictly):']
     for issue_id, item in s['known_issues'].items():
-        state = 'now passing, promote the label' if item['now_passing_turns'] else f"still failing in {len(item['failing_turns'])} turn(s)"
+        passing, failing = len(item['now_passing_turns']), len(item['failing_turns'])
+        state = (f'{passing} turn(s) now passing: promote those labels' + (f', {failing} still failing' if failing else '')
+                 if passing else f'still failing in {failing} turn(s)')
         lines.append(f"- `{issue_id}`: {item['summary']} ({state})")
+    if not s['known_issues']:
+        lines.append('- None open.')
+    if s.get('resolved_issues'):
+        lines += ['', '**Resolved issues** (guarded by regression cases):']
+        lines += [f"- `{issue_id}` fixed {item['fixed']}: {', '.join(item['regression_cases'])}" for issue_id, item in s['resolved_issues'].items()]
     return '\n'.join(lines) + '\n'
 
 

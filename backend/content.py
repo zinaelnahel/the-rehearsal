@@ -63,7 +63,7 @@ CONTENT = {
    'opening': 'Hola, bienvenido a la escuela. ¿En qué puedo ayudarte?',
    'goals': ['Preguntar por el horario de las clases', 'Preguntar por el precio del curso', 'Preguntar por la cancelación'],
    'starters': ['¿Cuál es el horario de las clases?', '¿Cuánto cuesta el curso?', '¿Cuál es la política de cancelación?'],
-   'patterns': [r'horario|dias|clase|hora', r'precio|cuesta|coste|pagar', r'cancel|devolucion|reembolso'],
+   'patterns': [r'horario|dias|clase|hora|cuando|empieza|comienza|inicio', r'precio|cuesta|coste|pagar', r'cancel|devolucion|reembolso'],
    'vocabulary': 'Matrícula · horario · precio · materiales · cancelación'}},
  'difficult': {
   'English': {
